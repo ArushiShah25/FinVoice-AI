@@ -1,0 +1,41 @@
+.tx-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.tx-page-header h2 { font-size: 1.5rem; }
+
+.tx-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+}
+.tx-filters .form-group { min-width: 160px; }
+
+.filter-tabs { display: flex; gap: 0.4rem; }
+.filter-tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.filter-tab:hover { color: var(--text); border-color: var(--primary); }
+.filter-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+.tx-list { display: flex; flex-direction: column; }
+
+.tx-row-full {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.tx-row-full:last-child { border-bottom: none; }
+
+.tx-left { display: flex; align-items: center; gap: 0.75rem; }
+.tx-right { display: flex; align-items: center; gap: 1rem; }
