@@ -1,0 +1,252 @@
+.onboarding-bg {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  padding: 1rem;
+}
+
+.onboarding-card {
+  background: #1e293b;
+  border-radius: 16px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.onboarding-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.onboarding-step-dot {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #334155;
+  transition: background 0.3s;
+}
+
+.onboarding-step-dot.active {
+  background: #6366f1;
+}
+
+.onboarding-step-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 2rem;
+}
+
+.onboarding-body h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-bottom: 0.5rem;
+}
+
+.onboarding-body p {
+  color: #94a3b8;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+.ob-tip {
+  font-size: 0.8rem !important;
+  color: #6366f1 !important;
+  background: rgba(99,102,241,0.1);
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 1rem !important;
+}
+
+.onboarding-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.ob-input {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  flex: 1;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ob-input:focus {
+  border-color: #6366f1;
+}
+
+.ob-input.full {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  box-sizing: border-box;
+}
+
+.ob-select {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.ob-btn {
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: 100%;
+}
+
+.ob-btn:hover:not(:disabled) {
+  background: #4f46e5;
+}
+
+.ob-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ob-btn.secondary {
+  background: #334155;
+  color: #94a3b8;
+}
+
+.ob-btn.secondary:hover {
+  background: #475569;
+}
+
+.ob-btn.add {
+  width: auto;
+  padding: 0.75rem 1rem;
+}
+
+.ob-btn-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ob-expense-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.ob-expense-form .ob-input {
+  flex: 1;
+  min-width: 100px;
+}
+
+.ob-expense-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ob-expense-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #0f172a;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+}
+
+.ob-expense-label {
+  flex: 1;
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+.ob-expense-cat {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.ob-expense-amount {
+  color: #ef4444;
+  font-weight: 600;
+  min-width: 80px;
+  text-align: right;
+}
+
+.ob-remove {
+  background: none;
+  border: none;
+  color: #475569;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0 0.25rem;
+}
+
+.ob-remove:hover {
+  color: #ef4444;
+}
+
+.onboarding-body.center {
+  text-align: center;
+}
+
+.ob-check {
+  width: 64px;
+  height: 64px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 auto 1.5rem;
+}
+
+.ob-summary {
+  background: #0f172a;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.ob-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #1e293b;
+  font-size: 0.9rem;
+}
+
+.ob-summary-row:last-child {
+  border-bottom: none;
+}
+
+.ob-summary-row span {
+  color: #94a3b8;
+}
+
+.ob-summary-row strong {
+  color: #f1f5f9;
+}

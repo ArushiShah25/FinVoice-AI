@@ -24,3 +24,23 @@
 .tx-amount { font-weight: 600; font-size: 0.95rem; }
 .tx-amount.income { color: var(--success); }
 .tx-amount.expense { color: var(--danger); }
+
+.savings-goal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.savings-progress-bar {
+  height: 10px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.savings-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}

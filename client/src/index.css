@@ -50,6 +50,15 @@ button:active { transform: scale(0.98); }
 }
 .btn-primary:hover { background: var(--primary-hover); }
 
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+}
+.btn-secondary:hover { background: var(--primary); color: white; }
+
 .btn-danger {
   background: transparent;
   color: var(--danger);

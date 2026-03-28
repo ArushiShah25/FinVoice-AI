@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../context/FinanceContext';
 import BudgetForm from '../components/BudgetForm';
+import { formatMonthYear } from '../utils/date';
 import './Budget.css';
 
 export default function Budget() {
@@ -15,7 +16,7 @@ export default function Budget() {
         <div>
           <h2>Budget</h2>
           <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-            {new Date(year, month - 1).toLocaleString('default', { month: 'long', year: 'numeric' })}
+            {formatMonthYear(new Date(year, month - 1))}
           </p>
         </div>
         <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>

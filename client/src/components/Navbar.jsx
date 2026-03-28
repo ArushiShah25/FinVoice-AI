@@ -21,7 +21,7 @@ export default function Navbar() {
           <NavLink to="/budget">Budget</NavLink>
         </div>
         <div className="navbar-right">
-          <span className="navbar-user">{user?.user_metadata?.name || user?.email}</span>
+          <NavLink to="/profile" className="navbar-profile-link">{user?.user_metadata?.name || user?.email}</NavLink>
           <button className="btn-ghost" onClick={handleLogout}>Logout</button>
         </div>
       </div>

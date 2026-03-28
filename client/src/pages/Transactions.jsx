@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFinance } from '../context/FinanceContext';
 import TransactionForm from '../components/TransactionForm';
+import { formatDate } from '../utils/date';
 import './Transactions.css';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -8,6 +9,7 @@ const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 export default function Transactions() {
   const { transactions, fetchAll, deleteTransaction, loading, month, year, setMonth, setYear } = useFinance();
   const [showForm, setShowForm] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState(null);
   const [filter, setFilter] = useState('all');
 
   useEffect(() => { fetchAll(month, year); }, [month, year]);
@@ -26,12 +28,17 @@ export default function Transactions() {
     <div className="page">
       <div className="tx-page-header">
         <h2>Transactions</h2>
-        <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? 'Cancel' : '+ Add Transaction'}
+        <button className="btn-primary" onClick={() => { setShowForm((v) => !v); setEditingTransaction(null); }}>
+          {showForm && !editingTransaction ? 'Cancel' : '+ Add Transaction'}
         </button>
       </div>
 
-      {showForm && <TransactionForm onSuccess={() => { setShowForm(false); fetchAll(month, year); }} />}
+      {(showForm || editingTransaction) && (
+        <TransactionForm
+          editTransaction={editingTransaction}
+          onSuccess={() => { setShowForm(false); setEditingTransaction(null); fetchAll(month, year); }}
+        />
+      )}
 
       <div className="tx-filters card" style={{ marginBottom: '1rem' }}>
         <div className="form-group">
@@ -58,13 +65,14 @@ export default function Transactions() {
                   <span className={`badge badge-${t.type}`}>{t.type}</span>
                   <div>
                     <span className="tx-desc">{t.description || t.category}</span>
-                    <span className="tx-meta">{t.category} · {new Date(t.date).toLocaleDateString()}</span>
+                    <span className="tx-meta">{t.category} · {formatDate(t.date)}</span>
                   </div>
                 </div>
                 <div className="tx-right">
                   <span className={`tx-amount ${t.type}`}>
                     {t.type === 'income' ? '+' : '-'}${t.amount.toFixed(2)}
                   </span>
+                  <button className="btn-secondary" onClick={() => { setEditingTransaction(t); setShowForm(false); }}>Edit</button>
                   <button className="btn-danger" onClick={() => deleteTransaction(t.id)}>Delete</button>
                 </div>
               </div>

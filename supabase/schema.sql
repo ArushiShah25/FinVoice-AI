@@ -31,9 +31,22 @@ create table public.budgets (
   unique (user_id, category, month, year)
 );
 
+-- Profiles table
+create table public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  name text,
+  monthly_income numeric(10, 2) default 0,
+  savings_goal numeric(10, 2) default 0,
+  currency text default 'USD',
+  fixed_expenses jsonb default '[]',
+  onboarding_complete boolean default false,
+  updated_at timestamptz default now()
+);
+
 -- Row Level Security
 alter table public.transactions enable row level security;
 alter table public.budgets enable row level security;
+alter table public.profiles enable row level security;
 
 -- RLS Policies: users can only access their own data
 create policy "Users can manage their own transactions"
@@ -42,4 +55,8 @@ create policy "Users can manage their own transactions"
 
 create policy "Users can manage their own budgets"
   on public.budgets for all
+  using (auth.uid() = user_id);
+
+create policy "Users can manage their own profile"
+  on public.profiles for all
   using (auth.uid() = user_id);

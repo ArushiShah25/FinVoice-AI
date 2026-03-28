@@ -1,18 +1,33 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import api from '../services/api';
+import { useAuth } from './AuthContext';
 
 const FinanceContext = createContext(null);
 
 export function FinanceProvider({ children }) {
   const now = new Date();
+  const { user } = useAuth();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [transactions, setTransactions] = useState([]);
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  const runAutoPopulate = useCallback(async () => {
+    const key = `autoPopulated_${user?.id}`;
+    const currentPeriod = `${now.getFullYear()}-${now.getMonth() + 1}`;
+    if (localStorage.getItem(key) === currentPeriod) return;
+    try {
+      await api.post('/api/auto-populate');
+      localStorage.setItem(key, currentPeriod);
+    } catch (err) {
+      console.error('Auto-populate failed:', err);
+    }
+  }, [user?.id]);
+
   const fetchAll = useCallback(async (m = month, y = year) => {
     setLoading(true);
+    await runAutoPopulate();
     try {
       const [txRes, budRes] = await Promise.all([
         api.get(`/api/transactions?month=${m}&year=${y}`),
@@ -28,6 +43,11 @@ export function FinanceProvider({ children }) {
   const addTransaction = async (form) => {
     const { data } = await api.post('/api/transactions', form);
     setTransactions((prev) => [data, ...prev]);
+  };
+
+  const updateTransaction = async (id, form) => {
+    const { data } = await api.put(`/api/transactions/${id}`, form);
+    setTransactions((prev) => prev.map((t) => t.id === id ? data : t));
   };
 
   const deleteTransaction = async (id) => {
@@ -65,7 +85,7 @@ export function FinanceProvider({ children }) {
     <FinanceContext.Provider value={{
       month, year, setMonth, setYear,
       transactions, budgets, loading,
-      fetchAll, addTransaction, deleteTransaction, saveBudget, deleteBudget,
+      fetchAll, addTransaction, updateTransaction, deleteTransaction, saveBudget, deleteBudget,
       totalIncome, totalExpenses, netSavings, spendingByCategory,
     }}>
       {children}

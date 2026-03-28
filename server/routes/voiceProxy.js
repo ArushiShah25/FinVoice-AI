@@ -1,6 +1,6 @@
 const WebSocket = require('ws');
 const { GoogleGenAI, Modality } = require('@google/genai');
-const supabase = require('../config/supabase');
+const { supabase } = require('../config/supabase');
 
 const genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -11,9 +11,10 @@ async function getFinancialContext(userId) {
   const start = new Date(year, month - 1, 1).toISOString();
   const end = new Date(year, month, 1).toISOString();
 
-  const [{ data: transactions }, { data: budgets }] = await Promise.all([
+  const [{ data: transactions }, { data: budgets }, { data: profile }] = await Promise.all([
     supabase.from('transactions').select('*').eq('user_id', userId).gte('date', start).lt('date', end),
     supabase.from('budgets').select('*').eq('user_id', userId).eq('month', month).eq('year', year),
+    supabase.from('profiles').select('*').eq('user_id', userId).single(),
   ]);
 
   const spending = {};
@@ -35,11 +36,19 @@ async function getFinancialContext(userId) {
     return `  - ${b.category}: spent $${spent.toFixed(2)} of $${b.limit} budget ($${remaining.toFixed(2)} remaining)`;
   });
 
+  const currency = profile?.currency || 'USD';
+  const fixedTotal = (profile?.fixed_expenses || []).reduce((s, e) => s + e.amount, 0);
+  const fixedLines = (profile?.fixed_expenses || []).map(e => `  - ${e.label} (${e.category}): ${currency} ${e.amount.toFixed(2)}`);
+
   return `
 User's financial snapshot for ${now.toLocaleString('default', { month: 'long' })} ${year}:
-- Total income this month: $${totalIncome.toFixed(2)}
-- Total expenses this month: $${totalExpenses.toFixed(2)}
-- Net savings so far: $${(totalIncome - totalExpenses).toFixed(2)}
+- Monthly income: ${currency} ${(profile?.monthly_income || totalIncome).toFixed(2)}
+- Monthly savings goal: ${currency} ${(profile?.savings_goal || 0).toFixed(2)}
+- Total income logged this month: ${currency} ${totalIncome.toFixed(2)}
+- Total expenses this month: ${currency} ${totalExpenses.toFixed(2)}
+- Net savings so far: ${currency} ${(totalIncome - totalExpenses).toFixed(2)}
+- Fixed monthly commitments (${currency} ${fixedTotal.toFixed(2)}/mo total):
+${fixedLines.length ? fixedLines.join('\n') : '  None recorded.'}
 - Budget breakdown:
 ${budgetLines.length ? budgetLines.join('\n') : '  No budgets set yet.'}
   `.trim();

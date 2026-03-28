@@ -1,15 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useFinance } from '../context/FinanceContext';
 
 const EXPENSE_CATS = ['Food','Rent','Entertainment','Transport','Shopping','Health','Education','Utilities','Savings','Other'];
 const INCOME_CATS = ['Salary','Freelance','Investment','Other'];
 
-export default function TransactionForm({ onSuccess }) {
-  const { addTransaction } = useFinance();
+export default function TransactionForm({ onSuccess, editTransaction }) {
+  const { addTransaction, updateTransaction } = useFinance();
   const [form, setForm] = useState({
     type: 'expense', amount: '', category: 'Food', description: '', date: new Date().toISOString().split('T')[0],
   });
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (editTransaction) {
+      setForm({
+        type: editTransaction.type,
+        amount: String(editTransaction.amount),
+        category: editTransaction.category,
+        description: editTransaction.description || '',
+        date: editTransaction.date.split('T')[0],
+      });
+    }
+  }, [editTransaction]);
 
   const categories = form.type === 'expense' ? EXPENSE_CATS : INCOME_CATS;
 
@@ -21,7 +33,11 @@ export default function TransactionForm({ onSuccess }) {
     e.preventDefault();
     setLoading(true);
     try {
-      await addTransaction({ ...form, amount: parseFloat(form.amount) });
+      if (editTransaction) {
+        await updateTransaction(editTransaction.id, { ...form, amount: parseFloat(form.amount) });
+      } else {
+        await addTransaction({ ...form, amount: parseFloat(form.amount) });
+      }
       onSuccess?.();
     } finally {
       setLoading(false);
@@ -30,7 +46,9 @@ export default function TransactionForm({ onSuccess }) {
 
   return (
     <div className="card" style={{ marginBottom: '1rem' }}>
-      <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>New Transaction</h3>
+      <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
+        {editTransaction ? 'Edit Transaction' : 'New Transaction'}
+      </h3>
       <form onSubmit={handleSubmit}>
         <div className="grid-2" style={{ marginBottom: '1rem' }}>
           <div className="form-group">
@@ -62,7 +80,7 @@ export default function TransactionForm({ onSuccess }) {
             onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </div>
         <button className="btn-primary" type="submit" disabled={loading}>
-          {loading ? 'Saving...' : 'Add Transaction'}
+          {loading ? 'Saving...' : editTransaction ? 'Update Transaction' : 'Add Transaction'}
         </button>
       </form>
     </div>
