@@ -8,6 +8,7 @@ export default function IncomeExpenseChart({ transactions, fixedMonthlyExpenses 
   const months = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date();
+    d.setDate(1);
     d.setMonth(d.getMonth() - i);
     months.push({ month: d.getMonth() + 1, year: d.getFullYear(), label: formatMonthShort(d) });
   }

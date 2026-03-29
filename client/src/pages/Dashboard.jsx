@@ -3,12 +3,13 @@ import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
 import SpendingChart from '../components/charts/SpendingChart';
 import IncomeExpenseChart from '../components/charts/IncomeExpenseChart';
+import ProjectedExpensesChart from '../components/charts/ProjectedExpensesChart';
 import VoiceButton from '../components/VoiceButton';
 import { formatDate, formatMonthYear } from '../utils/date';
 import './Dashboard.css';
 
 export default function Dashboard() {
-  const { fetchAll, transactions, totalIncome, totalExpenses, spendingByCategory, loading } = useFinance();
+  const { fetchAll, transactions, budgets, totalIncome, totalExpenses, spendingByCategory, loading } = useFinance();
   const { profile } = useAuth();
 
   useEffect(() => { fetchAll(); }, []);
@@ -83,6 +84,11 @@ export default function Dashboard() {
               <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>Income vs Expenses</h3>
               <IncomeExpenseChart transactions={transactions} />
             </div>
+          </div>
+
+          <div className="card" style={{ marginBottom: '1.5rem' }}>
+            <h3 style={{ marginBottom: '0.25rem', fontSize: '1rem' }}>Projected Expenses</h3>
+            <ProjectedExpensesChart transactions={transactions} budgets={budgets} />
           </div>
 
           <div className="card">
