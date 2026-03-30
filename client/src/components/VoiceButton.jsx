@@ -20,8 +20,8 @@ function arrayBufferToBase64(buffer) {
 
 export default function VoiceButton() {
   const { token } = useAuth();
-  const [state, setState] = useState('idle'); // idle | connecting | listening | processing | responding
-  const [messages, setMessages] = useState([]); // [{ role, text }]
+  const [state, setState] = useState('idle');
+  const [messages, setMessages] = useState([]);
   const [error, setError] = useState('');
 
   const wsRef = useRef(null);
@@ -33,7 +33,6 @@ export default function VoiceButton() {
   const isPlayingRef = useRef(false);
   const currentAiTextRef = useRef('');
 
-  // Sequential audio playback
   const playNextChunk = useCallback(() => {
     if (playbackQueueRef.current.length === 0) { isPlayingRef.current = false; return; }
     isPlayingRef.current = true;
@@ -94,7 +93,6 @@ export default function VoiceButton() {
     setState('idle');
   }, [stopMic]);
 
-  // Start the whole session
   const startSession = useCallback(() => {
     setState('connecting');
     setMessages([]);
@@ -111,32 +109,25 @@ export default function VoiceButton() {
         await startMic();
         setState('listening');
       }
-
       if (msg.type === 'audio') {
         setState('responding');
         enqueueAudio(msg.data);
       }
-
       if (msg.type === 'transcript') {
         currentAiTextRef.current += msg.text;
         setMessages((prev) => {
           const last = prev[prev.length - 1];
-          if (last?.role === 'ai') {
-            return [...prev.slice(0, -1), { role: 'ai', text: currentAiTextRef.current }];
-          }
+          if (last?.role === 'ai') return [...prev.slice(0, -1), { role: 'ai', text: currentAiTextRef.current }];
           return [...prev, { role: 'ai', text: currentAiTextRef.current }];
         });
       }
-
       if (msg.type === 'turn_complete') {
-        // AI finished — save transcript and restart mic for next question
         currentAiTextRef.current = '';
         playbackQueueRef.current = [];
         isPlayingRef.current = false;
         await startMic();
         setState('listening');
       }
-
       if (msg.type === 'error') {
         setError(msg.message || 'Connection failed');
         endSession();
@@ -151,54 +142,57 @@ export default function VoiceButton() {
     };
   }, [token, startMic, stopMic, enqueueAudio, endSession]);
 
-  // User clicks "Done Speaking" → flush VAD and wait for AI
   const doneSpeaking = useCallback(() => {
     stopMic();
     setState('processing');
     wsRef.current?.send(JSON.stringify({ type: 'audioStreamEnd' }));
   }, [stopMic]);
 
-  const isActive = state !== 'idle';
+  const stateLabel = {
+    idle: 'Tap to ask FinVoice',
+    connecting: 'Connecting...',
+    listening: 'Listening...',
+    processing: 'Thinking...',
+    responding: 'Speaking...',
+  }[state];
 
   return (
-    <div className="voice-container">
-      <div className="voice-controls">
-        {!isActive && (
-          <button className="voice-btn idle" onClick={startSession}>
-            🎙️ Ask AI
-          </button>
-        )}
-        {state === 'connecting' && (
-          <button className="voice-btn connecting" disabled>Connecting...</button>
-        )}
-        {state === 'listening' && (
-          <button className="voice-btn listening" onClick={doneSpeaking}>
-            🔴 Done Speaking
-          </button>
-        )}
-        {(state === 'processing' || state === 'responding') && (
-          <button className="voice-btn responding" disabled>
-            {state === 'processing' ? '💭 Thinking...' : '🔊 Speaking...'}
-          </button>
-        )}
-        {isActive && (
-          <button className="btn-ghost" style={{ fontSize: '0.8rem' }} onClick={endSession}>
-            End conversation
-          </button>
-        )}
+    <div className={`orb-section${messages.length > 0 ? ' has-messages' : ''}`}>
+      <div className="orb-wrapper">
+        {/* Glow rings */}
+        <div className={`orb-ring orb-ring-1 ${state}`} />
+        <div className={`orb-ring orb-ring-2 ${state}`} />
+
+        {/* Main orb button */}
+        <button
+          className={`orb-btn ${state}`}
+          onClick={state === 'idle' ? startSession : state === 'listening' ? doneSpeaking : undefined}
+          disabled={state === 'connecting' || state === 'processing' || state === 'responding'}
+        >
+          <div className="orb-inner">
+            {state === 'listening' && <span className="orb-icon">🎙</span>}
+            {state === 'responding' && <span className="orb-icon">🔊</span>}
+            {state === 'processing' && <span className="orb-icon">💭</span>}
+            {state === 'idle' && <span className="orb-icon">✦</span>}
+            {state === 'connecting' && <span className="orb-icon">◌</span>}
+          </div>
+        </button>
       </div>
 
-      {state === 'listening' && (
-        <p className="voice-hint">Listening — ask your question, then click "Done Speaking"</p>
+      <p className="orb-label">{stateLabel}</p>
+      {state === 'listening' && <p className="orb-hint">Click orb when done speaking</p>}
+
+      {state !== 'idle' && state !== 'connecting' && (
+        <button className="orb-end-btn" onClick={endSession}>End conversation</button>
       )}
 
-      {error && <p className="voice-hint" style={{ color: 'var(--danger)' }}>{error}</p>}
+      {error && <p className="orb-error">{error}</p>}
 
       {messages.length > 0 && (
-        <div className="voice-reply">
+        <div className="orb-chat">
           {messages.map((m, i) => (
-            <div key={i} className={`voice-message voice-message-${m.role}`}>
-              <span className="voice-message-label">{m.role === 'ai' ? 'FinVoice' : 'You'}</span>
+            <div key={i} className={`orb-msg orb-msg-${m.role}`}>
+              <span className="orb-msg-label">{m.role === 'ai' ? 'FinVoice' : 'You'}</span>
               <p>{m.text}</p>
             </div>
           ))}

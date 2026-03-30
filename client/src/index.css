@@ -1,15 +1,15 @@
 :root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface2: #273449;
-  --border: #334155;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: #e2e8f0;
   --primary: #6366f1;
   --primary-hover: #4f46e5;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --text: #0f172a;
+  --muted: #64748b;
   --radius: 12px;
 }
 
@@ -22,7 +22,7 @@ body {
   min-height: 100vh;
 }
 
-.page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page { padding: 2rem 2.5rem; }
 
 /* Cards */
 .card {
@@ -122,8 +122,8 @@ select option { background: var(--surface2); }
   font-size: 0.75rem;
   font-weight: 500;
 }
-.badge-income { background: #14532d44; color: var(--success); }
-.badge-expense { background: #7f1d1d44; color: var(--danger); }
+.badge-income { background: #dcfce7; color: var(--success); }
+.badge-expense { background: #fee2e2; color: var(--danger); }
 
 /* Auth pages */
 .auth-page {
@@ -152,4 +152,4 @@ select option { background: var(--surface2); }
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
