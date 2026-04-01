@@ -88,18 +88,93 @@ async function getFinancialContext(userId) {
   });
 
   const fixedLines = (profile?.fixed_expenses || []).map(e => `  - ${e.label} (${e.category}): ${fmt(e.amount)}/mo`);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const dayOfMonth = now.getDate();
+  const daysRemaining = daysInMonth - dayOfMonth;
+
+  // Classify categories: recurring (3+ unique days) vs one-time
+  const expenseTx = currentTx.filter(t => t.type === 'expense');
+  const uniqueDaysByCategory = {};
+  for (const t of expenseTx) {
+    const day = t.date.slice(8, 10);
+    if (!uniqueDaysByCategory[t.category]) uniqueDaysByCategory[t.category] = new Set();
+    uniqueDaysByCategory[t.category].add(day);
+  }
+
+  // Per-category breakdown with daily rates and projections
+  const categoryDetails = [];
+  let projectedExpenses = 0;
+  for (const [cat, spent] of Object.entries(curByCategory)) {
+    const uniqueDays = uniqueDaysByCategory[cat]?.size || 0;
+    const isRecurring = uniqueDays >= 3;
+    if (isRecurring) {
+      const dailyRate = spent / dayOfMonth;
+      const projectedMonthEnd = spent + (dailyRate * daysRemaining);
+      projectedExpenses += projectedMonthEnd;
+      const histAvgDaily = (avgByCategory[cat] || 0) / daysInMonth;
+      categoryDetails.push(
+        `  - ${cat} [RECURRING]: spent ${fmt(spent)} in ${dayOfMonth} days | daily avg ${fmt(dailyRate)}/day | ` +
+        `projected month-end ${fmt(projectedMonthEnd)} | hist daily avg ${fmt(histAvgDaily)}/day`
+      );
+    } else {
+      projectedExpenses += spent;
+      categoryDetails.push(
+        `  - ${cat} [ONE-TIME]: ${fmt(spent)} total (not extrapolated)`
+      );
+    }
+  }
+
+  // Budget remaining for discretionary spending
+  const monthlyIncome = profile?.monthly_income || 0;
+  const savingsGoal = profile?.savings_goal || 0;
+  const totalSpendable = monthlyIncome - savingsGoal;
+  const remainingBudget = totalSpendable - projectedExpenses;
+  const dailyBudgetRemaining = daysRemaining > 0 ? remainingBudget / daysRemaining : 0;
+
   const monthName = now.toLocaleString('en-US', { month: 'long' });
 
   return `
 FINANCIAL PROFILE — ${monthName} ${year}
-Income: ${fmt(profile?.monthly_income || 0)}/mo | Savings goal: ${fmt(profile?.savings_goal || 0)}/mo | Spendable budget: ${fmt((profile?.monthly_income || 0) - (profile?.savings_goal || 0))}/mo
+Income: ${fmt(monthlyIncome)}/mo | Savings goal: ${fmt(savingsGoal)}/mo | Total spendable budget: ${fmt(totalSpendable)}/mo
 
-THIS MONTH SO FAR (${monthName}):
+THIS MONTH: Day ${dayOfMonth} of ${daysInMonth} (${daysRemaining} days remaining)
 - Income logged: ${fmt(curIncome)}
-- Expenses logged: ${fmt(curExpenses)}
-- Net savings so far: ${fmt(curIncome - curExpenses)}
-- Days into month: ~${now.getDate()} of 30 (${Math.round((now.getDate()/30)*100)}% through month)
-- Projected month-end expenses (at current pace): ${fmt(curExpenses * (30 / now.getDate()))}
+- Expenses logged so far: ${fmt(curExpenses)}
+- Projected month-end expenses: ${fmt(projectedExpenses)}
+- Budget remaining after projection: ${fmt(remainingBudget)} (${fmt(dailyBudgetRemaining)}/day for ${daysRemaining} days)
+- On track to save: ${fmt(monthlyIncome - projectedExpenses)} vs goal of ${fmt(savingsGoal)}
+
+CATEGORY BREAKDOWN (recurring = extrapolated by daily rate, one-time = counted once):
+${categoryDetails.length ? categoryDetails.join('\n') : '  No expenses yet'}
+
+HOW TO ANSWER SPENDING QUESTIONS — MANDATORY LOGIC:
+When someone asks "should I spend $X on [category today]?", you MUST do ALL of these steps:
+
+STEP 1 — Category daily rate:
+  Look up [category] in CATEGORY BREAKDOWN above. Find its daily avg (e.g. "daily avg $10.00/day").
+  Compare $X to that daily rate. Is $X higher or lower? By how much?
+
+STEP 2 — Category projection impact:
+  If [category] is RECURRING: new projected [category] spend = current spent + ($X + daily_rate × daysRemaining).
+  If [category] is ONE-TIME: new projected [category] spend = current spent + $X.
+  Tell the user what this means for [category] specifically.
+
+STEP 3 — Month sustainability:
+  The user has ${daysRemaining} days left. If this is a recurring category, can they afford to spend at this rate EVERY day for ${daysRemaining} more days?
+  Calculate: if they spend $X today in [category], their implied new daily rate for that category = (current_spent + $X) / dayOfMonth.
+  Then project: new_daily_rate × daysRemaining = what they'll spend in [category] for the rest of the month.
+
+STEP 4 — Overall budget check:
+  Only AFTER the category analysis, confirm whether the total projected expenses still fit within ${fmt(totalSpendable)}.
+
+EXAMPLE (Food, daily avg $10/day, ${daysRemaining} days left):
+  User asks: "Should I spend $30 on food today?"
+  → Their food daily avg is $10/day. $30 is 3× their usual daily food spend.
+  → New implied food daily rate = (food_spent_so_far + $30) / ${dayOfMonth}.
+  → Projected food for rest of month at new rate = new_rate × ${daysRemaining}.
+  → Tell them: "Your food avg is $10/day. Spending $30 today raises your implied daily food rate to $X. That projects to $Y on food this month vs your historical avg of $Z."
+
+NEVER give only an overall budget answer. Always lead with the specific category's daily rate and sustainability.
 
 FIXED MONTHLY COMMITMENTS:
 ${fixedLines.length ? fixedLines.join('\n') : '  None recorded'}

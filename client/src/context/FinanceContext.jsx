@@ -10,6 +10,7 @@ export function FinanceProvider({ children }) {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [transactions, setTransactions] = useState([]);
+  const [historicalTransactions, setHistoricalTransactions] = useState([]);
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -39,6 +40,25 @@ export function FinanceProvider({ children }) {
       setLoading(false);
     }
   }, [month, year]);
+
+  const fetchHistorical = useCallback(async () => {
+    // Fetch last 6 months in parallel for the bar chart
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      months.push({ m: d.getMonth() + 1, y: d.getFullYear() });
+    }
+    try {
+      const results = await Promise.all(
+        months.map(({ m, y }) => api.get(`/api/transactions?month=${m}&year=${y}`))
+      );
+      setHistoricalTransactions(results.flatMap((r) => r.data));
+    } catch (err) {
+      console.error('fetchHistorical failed:', err);
+    }
+  }, []);
 
   const addTransaction = async (form) => {
     const { data } = await api.post('/api/transactions', form);
@@ -85,8 +105,8 @@ export function FinanceProvider({ children }) {
     <FinanceContext.Provider value={{
       month, year, setMonth, setYear,
       transactions, budgets, loading,
-      fetchAll, addTransaction, updateTransaction, deleteTransaction, saveBudget, deleteBudget,
-      totalIncome, totalExpenses, netSavings, spendingByCategory,
+      fetchAll, fetchHistorical, addTransaction, updateTransaction, deleteTransaction, saveBudget, deleteBudget,
+      historicalTransactions, totalIncome, totalExpenses, netSavings, spendingByCategory,
     }}>
       {children}
     </FinanceContext.Provider>

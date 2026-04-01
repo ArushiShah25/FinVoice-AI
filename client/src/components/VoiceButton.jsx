@@ -125,8 +125,7 @@ export default function VoiceButton() {
         currentAiTextRef.current = '';
         playbackQueueRef.current = [];
         isPlayingRef.current = false;
-        await startMic();
-        setState('listening');
+        setState('idle_connected');
       }
       if (msg.type === 'error') {
         setError(msg.message || 'Connection failed');
@@ -150,6 +149,7 @@ export default function VoiceButton() {
 
   const stateLabel = {
     idle: 'Tap to ask FinVoice',
+    idle_connected: 'Tap to speak',
     connecting: 'Connecting...',
     listening: 'Listening...',
     processing: 'Thinking...',
@@ -166,7 +166,7 @@ export default function VoiceButton() {
         {/* Main orb button */}
         <button
           className={`orb-btn ${state}`}
-          onClick={state === 'idle' ? startSession : state === 'listening' ? doneSpeaking : undefined}
+          onClick={state === 'idle' ? startSession : (state === 'idle_connected' ? async () => { await startMic(); setState('listening'); } : state === 'listening' ? doneSpeaking : undefined)}
           disabled={state === 'connecting' || state === 'processing' || state === 'responding'}
         >
           <div className="orb-inner">
@@ -181,6 +181,7 @@ export default function VoiceButton() {
 
       <p className="orb-label">{stateLabel}</p>
       {state === 'listening' && <p className="orb-hint">Click orb when done speaking</p>}
+      {state === 'idle_connected' && <p className="orb-hint">FinVoice is ready for your next question</p>}
 
       {state !== 'idle' && state !== 'connecting' && (
         <button className="orb-end-btn" onClick={endSession}>End conversation</button>

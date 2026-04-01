@@ -3,9 +3,12 @@ import { useFinance } from '../context/FinanceContext';
 
 const CATEGORIES = ['Food','Rent','Entertainment','Transport','Shopping','Health','Education','Utilities','Savings','Other'];
 
-export default function BudgetForm({ onSuccess }) {
+export default function BudgetForm({ onSuccess, editBudget }) {
   const { saveBudget, month, year } = useFinance();
-  const [form, setForm] = useState({ category: 'Food', limit: '' });
+  const [form, setForm] = useState({
+    category: editBudget?.category || 'Food',
+    limit: editBudget?.limit || '',
+  });
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -21,7 +24,7 @@ export default function BudgetForm({ onSuccess }) {
 
   return (
     <div className="card" style={{ marginBottom: '1rem' }}>
-      <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>Set Budget Limit</h3>
+      <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>{editBudget ? 'Edit Budget Limit' : 'Set Budget Limit'}</h3>
       <form onSubmit={handleSubmit}>
         <div className="grid-2" style={{ marginBottom: '1rem' }}>
           <div className="form-group">

@@ -11,7 +11,9 @@ import './Dashboard.css';
 export default function Dashboard() {
   const {
     fetchAll,
+    fetchHistorical,
     transactions,
+    historicalTransactions,
     budgets,
     totalIncome,
     totalExpenses,
@@ -22,6 +24,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchAll();
+    fetchHistorical();
   }, []);
 
   const currency = profile?.currency || 'USD';
@@ -105,7 +108,7 @@ export default function Dashboard() {
 
             <div className="dash-card finvoice-chart-2">
               <h3 className="dash-card-title">Income vs Expenses</h3>
-              <IncomeExpenseChart transactions={transactions} />
+              <IncomeExpenseChart transactions={historicalTransactions} />
             </div>
 
             {savingsGoal > 0 && (

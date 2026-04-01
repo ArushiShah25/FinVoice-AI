@@ -1,0 +1,123 @@
+.sidebar {
+  width: 72px;
+  min-height: 100vh;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  gap: 0;
+}
+
+.sidebar-logo {
+  width: 36px;
+  height: 36px;
+  background: #6366f1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  margin-top: 2rem;
+  width: 100%;
+}
+
+.sidebar-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 0;
+  width: 100%;
+  color: #64748b;
+  text-decoration: none;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.sidebar-link svg {
+  width: 20px;
+  height: 20px;
+  transition: color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  color: white;
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.sidebar-link:hover svg {
+  color: #6366f1;
+}
+
+.sidebar-link.active {
+  color: white;
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.sidebar-link.active svg {
+  color: #6366f1;
+}
+
+.sidebar-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sidebar-logout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 0;
+  width: 100%;
+  color: #64748b;
+  text-decoration: none;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.sidebar-logout svg {
+  width: 20px;
+  height: 20px;
+  transition: color 0.15s ease;
+}
+
+.sidebar-logout:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.sidebar-logout:hover svg {
+  color: #ef4444;
+}

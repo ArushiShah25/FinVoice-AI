@@ -7,8 +7,11 @@ import './Budget.css';
 export default function Budget() {
   const { budgets, fetchAll, deleteBudget, spendingByCategory, loading, month, year } = useFinance();
   const [showForm, setShowForm] = useState(false);
+  const [editingBudget, setEditingBudget] = useState(null);
 
   useEffect(() => { fetchAll(month, year); }, [month, year]);
+
+  const handleSuccess = () => { setShowForm(false); setEditingBudget(null); fetchAll(month, year); };
 
   return (
     <div className="page">
@@ -19,12 +22,14 @@ export default function Budget() {
             {formatMonthYear(new Date(year, month - 1))}
           </p>
         </div>
-        <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? 'Cancel' : '+ Set Budget'}
+        <button className="btn-primary" onClick={() => { setShowForm((v) => !v); setEditingBudget(null); }}>
+          {showForm && !editingBudget ? 'Cancel' : '+ Set Budget'}
         </button>
       </div>
 
-      {showForm && <BudgetForm onSuccess={() => { setShowForm(false); fetchAll(month, year); }} />}
+      {(showForm || editingBudget) && (
+        <BudgetForm editBudget={editingBudget} onSuccess={handleSuccess} />
+      )}
 
       {loading ? <p style={{ color: 'var(--muted)' }}>Loading...</p>
         : budgets.length === 0
@@ -45,7 +50,10 @@ export default function Budget() {
                         <span style={{ color: 'var(--muted)' }}> / ${b.limit.toFixed(2)}</span>
                       </span>
                     </div>
-                    <button className="btn-danger" onClick={() => deleteBudget(b.id)}>Remove</button>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <button className="btn-secondary" onClick={() => { setEditingBudget(b); setShowForm(false); }}>Edit</button>
+                      <button className="btn-danger" onClick={() => deleteBudget(b.id)}>Remove</button>
+                    </div>
                   </div>
                   <div className="progress-bar">
                     <div className="progress-fill" style={{ width: `${pct}%`, background: over ? 'var(--danger)' : pct > 80 ? 'var(--warning)' : 'var(--primary)' }} />

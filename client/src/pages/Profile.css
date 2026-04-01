@@ -1,36 +1,120 @@
 .profile-page {
-  padding: 2rem 1rem;
-  min-height: 100vh;
   background: var(--bg);
+  min-height: calc(100vh - 64px);
+  padding: 2rem;
 }
 
-.profile-container {
-  max-width: 720px;
+.profile-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1.5rem;
+  max-width: 1200px;
   margin: 0 auto;
+  align-items: start;
 }
 
-.profile-container h1 {
-  font-size: 1.75rem;
+/* Left column */
+.profile-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profile-avatar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pf-avatar-wrap {
+  position: relative;
+}
+
+.pf-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--border);
+  transition: border-color 0.2s;
+}
+.pf-avatar:hover { border-color: var(--primary); }
+.pf-avatar:hover .pf-avatar-overlay { opacity: 1; }
+
+.pf-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.pf-avatar-initials {
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.pf-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: 50%;
+}
+
+.pf-name {
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 2rem;
+  text-align: center;
+  margin: 0;
+}
+.pf-email {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0;
 }
 
+/* Right column */
+.profile-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Shared section style */
 .profile-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1.5rem;
-  margin-bottom: 1.5rem;
 }
 
 .profile-section h3 {
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   margin-bottom: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .profile-field {
@@ -39,7 +123,6 @@
   gap: 0.4rem;
   flex: 1;
 }
-
 .profile-field label {
   font-size: 0.8rem;
   color: var(--muted);
@@ -58,21 +141,14 @@
   color: var(--text);
   border-radius: 8px;
   padding: 0.65rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   outline: none;
   width: 100%;
   box-sizing: border-box;
   transition: border-color 0.2s;
 }
-
-.pf-input:focus {
-  border-color: var(--primary);
-}
-
-.pf-input.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.pf-input:focus { border-color: var(--primary); }
+.pf-input.disabled { opacity: 0.5; cursor: not-allowed; }
 
 .pf-select {
   background: var(--surface2);
@@ -80,12 +156,15 @@
   color: var(--text);
   border-radius: 8px;
   padding: 0.65rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   outline: none;
   cursor: pointer;
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Fixed expenses */
+.pf-fixed-section { flex: 1; }
 
 .pf-expense-form {
   display: flex;
@@ -93,11 +172,7 @@
   margin-bottom: 1rem;
   flex-wrap: wrap;
 }
-
-.pf-expense-form .pf-input {
-  flex: 1;
-  min-width: 100px;
-}
+.pf-expense-form .pf-input { flex: 1; min-width: 100px; }
 
 .pf-add-btn {
   background: var(--primary);
@@ -111,10 +186,7 @@
   transition: background 0.2s;
   white-space: nowrap;
 }
-
-.pf-add-btn:hover {
-  background: var(--primary-hover);
-}
+.pf-add-btn:hover { background: var(--primary-hover); }
 
 .pf-expense-list {
   list-style: none;
@@ -124,7 +196,6 @@
   flex-direction: column;
   gap: 0.5rem;
 }
-
 .pf-expense-list li {
   display: flex;
   align-items: center;
@@ -135,47 +206,25 @@
   padding: 0.6rem 1rem;
   font-size: 0.9rem;
 }
-
-.pf-exp-label {
-  flex: 1;
-  color: var(--text);
-  font-weight: 500;
-}
-
-.pf-exp-cat {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.pf-exp-amount {
-  color: var(--danger);
-  font-weight: 600;
-  min-width: 80px;
-  text-align: right;
-}
-
+.pf-exp-label { flex: 1; color: var(--text); font-weight: 500; }
+.pf-exp-cat { color: var(--muted); font-size: 0.8rem; }
+.pf-exp-amount { color: var(--danger); font-weight: 600; min-width: 80px; text-align: right; }
 .pf-remove {
   background: none;
   border: none;
   color: var(--muted);
   cursor: pointer;
   font-size: 0.8rem;
+  transition: color 0.15s;
 }
-
-.pf-remove:hover {
-  color: var(--danger);
-}
-
-.pf-empty {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
+.pf-remove:hover { color: var(--danger); }
+.pf-empty { color: var(--muted); font-size: 0.9rem; }
 
 .pf-save-btn {
   background: var(--primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 0.85rem 2rem;
   font-size: 1rem;
   font-weight: 600;
@@ -183,12 +232,5 @@
   transition: background 0.2s;
   width: 100%;
 }
-
-.pf-save-btn:hover:not(:disabled) {
-  background: var(--primary-hover);
-}
-
-.pf-save-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.pf-save-btn:hover:not(:disabled) { background: var(--primary-hover); }
+.pf-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
