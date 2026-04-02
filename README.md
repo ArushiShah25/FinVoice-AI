@@ -9,9 +9,6 @@ AI-powered personal finance tracker with a Gemini Live voice assistant. Track in
 ### Dashboard
 ![Dashboard](screenshots/dashboard.png)
 
-### Ask FinVoice (AI Voice Assistant)
-![FinVoice](screenshots/finvoice.png)
-
 ### Transactions Calendar
 ![Transactions](screenshots/transactions.png)
 
@@ -20,6 +17,12 @@ AI-powered personal finance tracker with a Gemini Live voice assistant. Track in
 
 ### Profile
 ![Profile](screenshots/profile.png)
+
+### Mobile View
+![Mobile](screenshots/mobile.png)
+
+### Tablet View
+![Tablet](screenshots/tablet.png)
 
 ---
 
@@ -155,11 +158,3 @@ This context is injected as a system prompt so Gemini can give advice grounded i
 
 ---
 
-## Adding Screenshots
-
-Create a `screenshots/` folder in the root and add:
-- `dashboard.png`
-- `finvoice.png`
-- `transactions.png`
-- `budget.png`
-- `profile.png`
