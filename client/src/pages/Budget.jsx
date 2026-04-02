@@ -5,13 +5,27 @@ import { formatMonthYear } from '../utils/date';
 import './Budget.css';
 
 export default function Budget() {
-  const { budgets, fetchAll, deleteBudget, spendingByCategory, loading, month, year } = useFinance();
+  const { budgets, fetchAll, deleteBudget, carryForwardBudgets, spendingByCategory, loading, month, year } = useFinance();
   const [showForm, setShowForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
+  const [carrying, setCarrying] = useState(false);
+  const [carryError, setCarryError] = useState('');
 
   useEffect(() => { fetchAll(month, year); }, [month, year]);
 
   const handleSuccess = () => { setShowForm(false); setEditingBudget(null); fetchAll(month, year); };
+
+  const handleCarryForward = async () => {
+    setCarrying(true);
+    setCarryError('');
+    try {
+      await carryForwardBudgets(month, year);
+    } catch (err) {
+      setCarryError(err?.response?.data?.message || 'No budgets found for previous month');
+    } finally {
+      setCarrying(false);
+    }
+  };
 
   return (
     <div className="page">
@@ -22,18 +36,33 @@ export default function Budget() {
             {formatMonthYear(new Date(year, month - 1))}
           </p>
         </div>
-        <button className="btn-primary" onClick={() => { setShowForm((v) => !v); setEditingBudget(null); }}>
-          {showForm && !editingBudget ? 'Cancel' : '+ Set Budget'}
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {budgets.length > 0 && (
+            <button className="btn-secondary" onClick={handleCarryForward} disabled={carrying}>
+              {carrying ? 'Copying...' : '↩ Copy from last month'}
+            </button>
+          )}
+          <button className="btn-primary" onClick={() => { setShowForm((v) => !v); setEditingBudget(null); }}>
+            {showForm && !editingBudget ? 'Cancel' : '+ Set Budget'}
+          </button>
+        </div>
       </div>
 
       {(showForm || editingBudget) && (
         <BudgetForm editBudget={editingBudget} onSuccess={handleSuccess} />
       )}
 
+      {carryError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>{carryError}</p>}
+
       {loading ? <p style={{ color: 'var(--muted)' }}>Loading...</p>
         : budgets.length === 0
-          ? <div className="card"><p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No budgets set for this month. Add one above.</p></div>
+          ? <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+              <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>No budgets set for this month.</p>
+              <button className="btn-secondary" onClick={handleCarryForward} disabled={carrying} style={{ margin: '0 auto' }}>
+                {carrying ? 'Copying...' : '↩ Copy budgets from last month'}
+              </button>
+              {carryError && <p style={{ color: 'var(--danger)', fontSize: '0.82rem', marginTop: '0.5rem' }}>{carryError}</p>}
+            </div>
           : (
           <div className="budget-list">
             {budgets.map((b) => {

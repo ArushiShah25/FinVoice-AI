@@ -234,3 +234,13 @@
 }
 .pf-save-btn:hover:not(:disabled) { background: var(--primary-hover); }
 .pf-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 768px) {
+  .profile-page { padding: 1rem; padding-bottom: 5rem; }
+  .profile-layout { grid-template-columns: 1fr; }
+  .profile-row { flex-direction: column; }
+  .pf-expense-form { flex-direction: column; }
+  .pf-expense-form .pf-input { min-width: 0; width: 100%; }
+  .pf-expense-list li { flex-wrap: wrap; gap: 0.4rem; }
+  .pf-exp-amount { min-width: 0; }
+}

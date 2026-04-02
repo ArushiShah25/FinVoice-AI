@@ -62,7 +62,12 @@ function CalendarView({ transactions, year, month, selectedDay, onSelectDay }) {
   return (
     <div className="tx-calendar">
       <div className="tx-cal-grid-header">
-        {DAYS.map((d) => <div key={d} className="tx-cal-day-label">{d}</div>)}
+        {DAYS.map((d) => (
+          <div key={d} className="tx-cal-day-label">
+            <span className="day-full">{d}</span>
+            <span className="day-short">{d[0]}</span>
+          </div>
+        ))}
       </div>
       <div className="tx-cal-grid">
         {cells.map((day, i) => {
@@ -110,6 +115,7 @@ export default function Transactions() {
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [filter, setFilter] = useState('all');
   const [selectedDay, setSelectedDay] = useState(null);
+  const [search, setSearch] = useState('');
 
   useEffect(() => { fetchAll(month, year); setSelectedDay(null); }, [month, year]);
 
@@ -122,10 +128,15 @@ export default function Transactions() {
     else setMonth(month + 1);
   };
 
+  const q = search.trim().toLowerCase();
   const filtered = transactions.filter((t) => {
     const typeMatch = filter === 'all' || t.type === filter;
     const dayMatch = !selectedDay || parseDate(t.date).getDate() === selectedDay;
-    return typeMatch && dayMatch;
+    const searchMatch = !q ||
+      t.description?.toLowerCase().includes(q) ||
+      t.category?.toLowerCase().includes(q) ||
+      String(t.amount).includes(q);
+    return typeMatch && dayMatch && searchMatch;
   });
 
   return (
@@ -164,18 +175,34 @@ export default function Transactions() {
 
       {/* Filter bar */}
       <div className="tx-filter-bar">
-        {selectedDay && (
-          <span className="tx-day-chip">
-            {MONTHS[month - 1]} {selectedDay}
-            <button onClick={() => setSelectedDay(null)}>×</button>
-          </span>
-        )}
-        <div className="filter-tabs">
-          {['all', 'income', 'expense'].map((f) => (
-            <button key={f} className={`filter-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-              {f.charAt(0).toUpperCase() + f.slice(1)}
-            </button>
-          ))}
+        <div className="tx-search-wrap">
+          <span className="tx-search-icon">🔍</span>
+          <input
+            className="tx-search"
+            type="text"
+            placeholder="Search by description, category or amount..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          {search && (
+            <button className="tx-search-clear" onClick={() => setSearch('')}>×</button>
+          )}
+        </div>
+
+        <div className="tx-filter-right">
+          {selectedDay && (
+            <span className="tx-day-chip">
+              {MONTHS[month - 1]} {selectedDay}
+              <button onClick={() => setSelectedDay(null)}>×</button>
+            </span>
+          )}
+          <div className="filter-tabs">
+            {['all', 'income', 'expense'].map((f) => (
+              <button key={f} className={`filter-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+                {f.charAt(0).toUpperCase() + f.slice(1)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

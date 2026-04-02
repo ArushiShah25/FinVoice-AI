@@ -36,3 +36,9 @@
   display: flex;
   justify-content: space-between;
 }
+
+@media (max-width: 480px) {
+  .budget-header { flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  .budget-card-header { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+  .budget-card-header > div:last-child { align-self: flex-end; }
+}

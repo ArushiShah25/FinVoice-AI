@@ -89,6 +89,11 @@ export function FinanceProvider({ children }) {
     setBudgets((prev) => prev.filter((b) => b.id !== id));
   };
 
+  const carryForwardBudgets = async (m, y) => {
+    const { data } = await api.post('/api/budgets/carry-forward', { month: m, year: y });
+    setBudgets(data);
+  };
+
   // Derived stats
   const totalIncome = transactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalExpenses = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
@@ -105,7 +110,7 @@ export function FinanceProvider({ children }) {
     <FinanceContext.Provider value={{
       month, year, setMonth, setYear,
       transactions, budgets, loading,
-      fetchAll, fetchHistorical, addTransaction, updateTransaction, deleteTransaction, saveBudget, deleteBudget,
+      fetchAll, fetchHistorical, addTransaction, updateTransaction, deleteTransaction, saveBudget, deleteBudget, carryForwardBudgets,
       historicalTransactions, totalIncome, totalExpenses, netSavings, spendingByCategory,
     }}>
       {children}
