@@ -18,11 +18,12 @@ AI-powered personal finance tracker with a Gemini Live voice assistant. Track in
 ### Profile
 ![Profile](screenshots/profile.png)
 
-### Mobile View
-![Mobile](screenshots/mobile.png)
-
-### Tablet View
-![Tablet](screenshots/tablet.png)
+### Mobile & Tablet View
+<p>
+  <img src="screenshots/mobile.png" width="300" alt="Mobile View"/>
+  &nbsp;&nbsp;
+  <img src="screenshots/tablet.png" width="500" alt="Tablet View"/>
+</p>
 
 ---
 
